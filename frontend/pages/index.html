@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>智慧护理 · 老年医疗护理服务平台</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <link rel="stylesheet" href="../static/css/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- 顶部状态栏 -->
+    <div class="status-bar">
+        <div class="time">9:41</div>
+        <div class="status-icons">
+            <i class="fas fa-signal"></i>
+            <i class="fas fa-wifi"></i>
+            <i class="fas fa-battery-full"></i>
+        </div>
+    </div>
+
+    <!-- 头部区域 -->
+    <header class="app-header">
+        <div class="header-top">
+            <div class="location-selector" id="locationSelector">
+                <i class="fas fa-map-marker-alt"></i>
+                <span id="currentLocation">加载中...</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="header-actions">
+                <i class="far fa-bell" id="notificationBtn"></i>
+                <i class="far fa-user-circle" id="userCenterBtn"></i>
+            </div>
+        </div>
+        
+        <!-- 搜索栏 -->
+        <div class="search-box" id="searchBox">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="搜索护理服务..." id="searchInput">
+        </div>
+    </header>
+
+    <!-- 轮播图 -->
+    <div class="banner-swiper" id="bannerSwiper">
+        <div class="swiper-wrapper" id="bannerWrapper">
+            <!-- 动态加载 -->
+        </div>
+        <div class="swiper-pagination" id="bannerPagination"></div>
+    </div>
+
+    <!-- 快捷入口 -->
+    <div class="quick-entry">
+        <div class="entry-item" data-type="home-care">
+            <div class="entry-icon" style="background: linear-gradient(135deg, #4A90E2, #357ABD);">
+                <i class="fas fa-home"></i>
+            </div>
+            <span>上门护理</span>
+        </div>
+        <div class="entry-item" data-type="rehabilitation">
+            <div class="entry-icon" style="background: linear-gradient(135deg, #50C878, #3DA85C);">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <span>康复理疗</span>
+        </div>
+        <div class="entry-item" data-type="accompany">
+            <div class="entry-icon" style="background: linear-gradient(135deg, #FF9A56, #FF6B35);">
+                <i class="fas fa-user-friends"></i>
+            </div>
+            <span>陪诊服务</span>
+        </div>
+        <div class="entry-item" data-type="health-consult">
+            <div class="entry-icon" style="background: linear-gradient(135deg, #9B59B6, #8E44AD);">
+                <i class="fas fa-phone-alt"></i>
+            </div>
+            <span>健康咨询</span>
+        </div>
+    </div>
+
+    <!-- 热门服务 -->
+    <section class="section-container">
+        <div class="section-header">
+            <h3><i class="fas fa-fire" style="color: #FF6B35;"></i> 热门服务</h3>
+            <a href="./services.html" class="more-link">更多 <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="service-scroll" id="hotServices">
+            <!-- 动态加载热门服务 -->
+        </div>
+    </section>
+
+    <!-- 服务分类 -->
+    <section class="section-container">
+        <div class="section-header">
+            <h3><i class="fas fa-th-large" style="color: #4A90E2;"></i> 服务分类</h3>
+        </div>
+        <div class="category-grid" id="categoryGrid">
+            <!-- 动态加载分类 -->
+        </div>
+    </section>
+
+    <!-- 推荐服务 -->
+    <section class="section-container">
+        <div class="section-header">
+            <h3><i class="fas fa-thumbs-up" style="color: #50C878;"></i> 为您推荐</h3>
+        </div>
+        <div class="service-list" id="recommendServices">
+            <!-- 动态加载推荐服务 -->
+        </div>
+    </section>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav">
+        <a href="./index.html" class="nav-item active">
+            <i class="fas fa-home"></i>
+            <span>首页</span>
+        </a>
+        <a href="./services.html" class="nav-item">
+            <i class="fas fa-search"></i>
+            <span>服务</span>
+        </a>
+        <a href="./orders.html" class="nav-item">
+            <i class="fas fa-calendar-alt"></i>
+            <span>订单</span>
+        </a>
+        <a href="./profile.html" class="nav-item">
+            <i class="fas fa-user"></i>
+            <span>我的</span>
+        </a>
+    </nav>
+
+    <!-- 登录弹窗 -->
+    <div class="modal" id="loginModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>登录/注册</h4>
+                <i class="fas fa-times close-modal"></i>
+            </div>
+            <div class="modal-body">
+                <div class="login-tabs">
+                    <span class="tab active" data-tab="login">登录</span>
+                    <span class="tab" data-tab="register">注册</span>
+                </div>
+                
+                <!-- 登录表单 -->
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <input type="text" name="account" placeholder="手机号/用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" name="password" placeholder="密码" required>
+                    </div>
+                    <button type="submit" class="btn-primary">登录</button>
+                </form>
+                
+                <!-- 注册表单 -->
+                <form id="registerForm" class="auth-form" style="display: none;">
+                    <div class="form-group">
+                        <input type="text" name="username" placeholder="用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" name="phone" placeholder="手机号" required>
+                    </div>
+                    <div class="form-group code-group">
+                        <input type="text" name="sms_code" placeholder="验证码" required>
+                        <button type="button" class="btn-code" id="sendCodeBtn">获取验证码</button>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" name="password" placeholder="密码" required>
+                    </div>
+                    <button type="submit" class="btn-primary">注册</button>
+                </form>
+                
+                <div class="other-login">
+                    <p>其他登录方式</p>
+                    <div class="other-icons">
+                        <i class="fab fa-weixin"></i>
+                        <i class="fab fa-alipay"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../static/js/common.js"></script>
+    <script src="../static/js/index.js"></script>
+</body>
+</html>

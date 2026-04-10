@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>老人端 · 智慧护理</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f6f8ff; color: #222; }
+        .wrap { max-width: 980px; margin: 0 auto; padding: 20px; }
+        .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .btn { display: inline-block; padding: 8px 14px; border-radius: 8px; background: #4A90E2; color: #fff; text-decoration: none; margin-right: 8px; border: none; cursor: pointer; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
+        .stat { background: #fff; border-radius: 10px; padding: 12px; }
+        .stat b { display: block; font-size: 24px; color: #4A90E2; margin-top: 6px; }
+        .order-item { border-top: 1px solid #f0f0f0; padding: 10px 0; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <h2>👴 老人用户中心</h2>
+            <p id="welcomeText">欢迎使用智慧护理服务。</p>
+            <a class="btn" href="../index.html">返回首页</a>
+            <a class="btn" href="./orders.html">我的订单</a>
+            <a class="btn" href="./profile.html">我的资料</a>
+        </div>
+
+        <div class="card">
+            <h3>我的服务概览</h3>
+            <div class="cards" id="overviewCards">
+                <div class="stat">加载中...</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>最近订单</h3>
+            <div id="recentOrders">加载中...</div>
+        </div>
+    </div>
+</body>
+<script src="../static/js/common.js"></script>
+<script>
+    const user = JSON.parse(localStorage.getItem('user_info') || 'null');
+    if (!user || user.user_type !== 1) {
+        alert('无权限访问老人端页面');
+        window.location.href = '../index.html';
+    }
+
+    document.getElementById('welcomeText').textContent = `您好，${user.real_name || user.username}，以下是您的服务数据。`;
+
+    async function loadOverview() {
+        const res = await API.user.getOrderStats();
+        if (res?.code !== 200) {
+            document.getElementById('overviewCards').innerHTML = '<div class="stat">加载失败</div>';
+            return;
+        }
+        const d = res.data;
+        document.getElementById('overviewCards').innerHTML = `
+            <div class="stat">待支付<b>${d.pending_payment || 0}</b></div>
+            <div class="stat">服务中<b>${d.in_service || 0}</b></div>
+            <div class="stat">已完成<b>${(d.completed || 0) + (d.reviewed || 0)}</b></div>
+            <div class="stat">累计服务<b>${d.service_count || 0}</b></div>
+        `;
+    }
+
+    async function loadRecentOrders() {
+        const res = await API.orders.getList({ page: 1, page_size: 5 });
+        if (res?.code !== 200 || !res.data.items.length) {
+            document.getElementById('recentOrders').innerHTML = '暂无订单数据';
+            return;
+        }
+        document.getElementById('recentOrders').innerHTML = res.data.items.map(o => `
+            <div class="order-item">
+                <b>${o.service?.name || '护理服务'}</b> ｜ ${o.appointment_date} ${o.appointment_time} ｜ ￥${o.total_amount}
+            </div>
+        `).join('');
+    }
+
+    loadOverview();
+    loadRecentOrders();
+</script>
+</html>
+

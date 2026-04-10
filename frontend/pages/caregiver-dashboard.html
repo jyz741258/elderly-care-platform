@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>护工端 · 智慧护理</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f5fff8; color: #222; }
+        .wrap { max-width: 980px; margin: 0 auto; padding: 20px; }
+        .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .btn { display: inline-block; padding: 8px 14px; border-radius: 8px; background: #36a36f; color: #fff; text-decoration: none; margin-right: 8px; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
+        .stat { background: #fff; border-radius: 10px; padding: 12px; }
+        .stat b { display: block; font-size: 24px; color: #36a36f; margin-top: 6px; }
+        .order-item { border-top: 1px solid #f0f0f0; padding: 10px 0; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <h2>🧑‍⚕️ 护工工作台</h2>
+            <p id="welcomeText">可用功能：查看待服务订单、服务执行、服务记录查询。</p>
+            <a class="btn" href="../index.html">返回首页</a>
+            <a class="btn" href="./orders.html">订单列表</a>
+            <a class="btn" href="./profile.html">个人资料</a>
+        </div>
+
+        <div class="card">
+            <h3>护工任务概览</h3>
+            <div class="cards" id="overviewCards">
+                <div class="stat">加载中...</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>我的派单（仅护工本人）</h3>
+            <div id="orderList">加载中...</div>
+        </div>
+    </div>
+</body>
+<script src="../static/js/common.js?v=20260409_1"></script>
+<script>
+    const user = JSON.parse(localStorage.getItem('user_info') || 'null');
+    if (!user || user.user_type !== 2) {
+        alert('无权限访问护工端页面');
+        window.location.href = '../index.html';
+    }
+
+    document.getElementById('welcomeText').textContent = `您好，${user.real_name || user.username}，以下是您的工作台数据。`;
+
+    async function loadOverview() {
+        const res = await HttpClient.get(`${API_V1_URL}/users/role-overview`);
+        if (res?.code !== 200) {
+            document.getElementById('overviewCards').innerHTML = '<div class="stat">加载失败</div>';
+            return;
+        }
+        document.getElementById('overviewCards').innerHTML = res.data.cards.map(c => `
+            <div class="stat">${c.label}<b>${c.value}</b></div>
+        `).join('');
+    }
+
+    async function loadOrderList() {
+        const res = await API.orders.getNurseList({ page: 1, page_size: 8 });
+        if (res?.code !== 200 || !res.data.items.length) {
+            document.getElementById('orderList').textContent = '暂无分配给您的订单';
+            return;
+        }
+        document.getElementById('orderList').innerHTML = res.data.items.map(o => `
+            <div class="order-item">
+                ${o.service?.name || '护理服务'} ｜ ${o.appointment_date} ${o.appointment_time} ｜ ￥${o.total_amount}
+                <br>老人：${o.elder?.name || '-'}（${o.elder?.phone || '-'}）
+            </div>
+        `).join('');
+    }
+
+    loadOverview();
+    loadOrderList();
+</script>
+</html>
+

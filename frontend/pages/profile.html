@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>个人中心 · 智慧护理</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <link rel="stylesheet" href="../static/css/profile.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- 顶部 -->
+    <header class="profile-header">
+        <div class="header-bg"></div>
+        <div class="header-content">
+            <div class="user-info" id="userInfo">
+                <img src="../static/images/default-avatar.png" alt="avatar" class="avatar" id="userAvatar">
+                <div class="info-text">
+                    <div class="name" id="userName">点击登录</div>
+                    <div class="phone" id="userPhone"></div>
+                </div>
+            </div>
+            <div class="settings-btn">
+                <i class="fas fa-cog"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- 订单统计 -->
+    <div class="order-stats" id="orderStats">
+        <div class="stat-item" data-status="">
+            <div class="stat-value" id="statAll">0</div>
+            <div class="stat-label">全部订单</div>
+        </div>
+        <div class="stat-item" data-status="1">
+            <div class="stat-value" id="statPending">0</div>
+            <div class="stat-label">待支付</div>
+        </div>
+        <div class="stat-item" data-status="2">
+            <div class="stat-value" id="statPaid">0</div>
+            <div class="stat-label">已支付</div>
+        </div>
+        <div class="stat-item" data-status="3">
+            <div class="stat-value" id="statInService">0</div>
+            <div class="stat-label">服务中</div>
+        </div>
+        <div class="stat-item" data-status="4">
+            <div class="stat-value" id="statCompleted">0</div>
+            <div class="stat-label">已完成</div>
+        </div>
+    </div>
+
+    <!-- 功能菜单 -->
+    <div class="menu-section">
+        <div class="menu-group">
+            <div class="menu-item" data-page="address">
+                <div class="menu-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <span class="menu-text">地址管理</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="menu-item" data-page="health">
+                <div class="menu-icon">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <span class="menu-text">健康档案</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="menu-item" data-page="family">
+                <div class="menu-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <span class="menu-text">家庭成员</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+        </div>
+        
+        <div class="menu-group">
+            <div class="menu-item" data-page="coupon">
+                <div class="menu-icon">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <span class="menu-text">优惠券</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="menu-item" data-page="favorite">
+                <div class="menu-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <span class="menu-text">我的收藏</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+        </div>
+        
+        <div class="menu-group">
+            <div class="menu-item" data-page="help">
+                <div class="menu-icon">
+                    <i class="fas fa-question-circle"></i>
+                </div>
+                <span class="menu-text">帮助中心</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="menu-item" data-page="about">
+                <div class="menu-icon">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <span class="menu-text">关于我们</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="menu-item" data-page="feedback">
+                <div class="menu-icon">
+                    <i class="fas fa-comment"></i>
+                </div>
+                <span class="menu-text">意见反馈</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- 退出登录按钮 -->
+    <div class="logout-section" id="logoutSection" style="display: none;">
+        <button class="btn-logout" id="logoutBtn">退出登录</button>
+    </div>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav">
+        <a href="./index.html" class="nav-item">
+            <i class="fas fa-home"></i>
+            <span>首页</span>
+        </a>
+        <a href="./services.html" class="nav-item">
+            <i class="fas fa-search"></i>
+            <span>服务</span>
+        </a>
+        <a href="./orders.html" class="nav-item">
+            <i class="fas fa-calendar-alt"></i>
+            <span>订单</span>
+        </a>
+        <a href="./profile.html" class="nav-item active">
+            <i class="fas fa-user"></i>
+            <span>我的</span>
+        </a>
+    </nav>
+
+    <script src="../static/js/common.js"></script>
+    <script src="../static/js/profile.js"></script>
+</body>
+</html>

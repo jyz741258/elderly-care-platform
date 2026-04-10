@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理端 · 智慧护理</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #fff7f7; color: #222; }
+        .wrap { max-width: 980px; margin: 0 auto; padding: 20px; }
+        .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .btn { display: inline-block; padding: 8px 14px; border-radius: 8px; background: #d14f4f; color: #fff; text-decoration: none; margin-right: 8px; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
+        .stat { background: #fff; border-radius: 10px; padding: 12px; }
+        .stat b { display: block; font-size: 24px; color: #d14f4f; margin-top: 6px; }
+        .tip { font-size: 14px; color: #666; margin-top: 6px; }
+        .table-wrap { overflow: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; white-space: nowrap; }
+        th { background: #fafafa; }
+        .act-btn { border: none; border-radius: 6px; padding: 4px 8px; cursor: pointer; margin-right: 4px; }
+        .act-save { background: #e34d4d; color: #fff; }
+        .act-del { background: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <h2>🛠 管理员控制台</h2>
+            <p id="welcomeText">可用功能：用户管理、订单总览、投诉处理、运营配置。</p>
+            <a class="btn" href="../index.html">返回首页</a>
+            <a class="btn" href="#adminOrderTable">订单总览</a>
+            <a class="btn" href="./profile.html">管理员资料</a>
+        </div>
+
+        <div class="card">
+            <h3>系统关键指标</h3>
+            <div class="cards" id="overviewCards">
+                <div class="stat">加载中...</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>管理提示</h3>
+            <div class="tip">1. 可使用演示账号快速展示多角色登录。</div>
+            <div class="tip">2. 订单与投诉统计来自后端实时聚合。</div>
+            <div class="tip">3. 下一步可扩展为完整后台管理页。</div>
+        </div>
+
+        <div class="card" id="adminOrderTable">
+            <h3>订单管理（增删改查中的“改/删/查”）</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>订单号</th>
+                            <th>老人</th>
+                            <th>服务</th>
+                            <th>时间</th>
+                            <th>状态</th>
+                            <th>护工</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orderTableBody">
+                        <tr><td colspan="7">加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+<script src="../static/js/common.js?v=20260409_1"></script>
+<script>
+    const user = JSON.parse(localStorage.getItem('user_info') || 'null');
+    let caregivers = [];
+    if (!user || user.user_type !== 3) {
+        alert('无权限访问管理员页面');
+        window.location.href = '../index.html';
+    }
+
+    document.getElementById('welcomeText').textContent = `您好，${user.real_name || user.username}，以下是系统总览数据。`;
+
+    async function loadOverview() {
+        const res = await HttpClient.get(`${API_V1_URL}/users/role-overview`);
+        if (res?.code !== 200) {
+            document.getElementById('overviewCards').innerHTML = '<div class="stat">加载失败</div>';
+            return;
+        }
+        document.getElementById('overviewCards').innerHTML = res.data.cards.map(c => `
+            <div class="stat">${c.label}<b>${c.value}</b></div>
+        `).join('');
+    }
+
+    async function loadCaregivers() {
+        const res = await API.user.getCaregivers();
+        if (res?.code === 200) caregivers = res.data;
+    }
+
+    function renderNurseSelect(order) {
+        const options = ['<option value="">未分配</option>'].concat(
+            caregivers.map(c => `<option value="${c.id}" ${order.nurse?.id === c.id ? 'selected' : ''}>${c.real_name || c.username}</option>`)
+        );
+        return `<select id="nurse_${order.id}">${options.join('')}</select>`;
+    }
+
+    function renderStatusSelect(order) {
+        const map = {
+            0: '已取消',
+            1: '待支付',
+            2: '已支付',
+            3: '服务中',
+            4: '已完成',
+            5: '已评价'
+        };
+        return `<select id="status_${order.id}">
+            ${Object.keys(map).map(k => `<option value="${k}" ${Number(k) === order.status ? 'selected' : ''}>${map[k]}</option>`).join('')}
+        </select>`;
+    }
+
+    async function saveOrder(orderId) {
+        const nurse_id = document.getElementById(`nurse_${orderId}`).value;
+        const status = document.getElementById(`status_${orderId}`).value;
+        const res = await API.orders.adminUpdate(orderId, {
+            nurse_id: nurse_id || null,
+            status: Number(status)
+        });
+        if (res?.code === 200) {
+            alert('订单更新成功');
+            loadOrdersForAdmin();
+        } else {
+            alert(res?.message || '更新失败');
+        }
+    }
+
+    async function deleteOrder(orderId) {
+        if (!confirm('确定删除该订单吗？')) return;
+        const res = await API.orders.adminDelete(orderId);
+        if (res?.code === 200) {
+            alert('删除成功');
+            loadOrdersForAdmin();
+        } else {
+            alert(res?.message || '删除失败');
+        }
+    }
+
+    async function loadOrdersForAdmin() {
+        const res = await API.orders.getAdminList({ page: 1, page_size: 20 });
+        if (res?.code !== 200) {
+            document.getElementById('orderTableBody').innerHTML = '<tr><td colspan="7">加载失败</td></tr>';
+            return;
+        }
+        if (!res.data.items.length) {
+            document.getElementById('orderTableBody').innerHTML = '<tr><td colspan="7">暂无订单</td></tr>';
+            return;
+        }
+        document.getElementById('orderTableBody').innerHTML = res.data.items.map(o => `
+            <tr>
+                <td>${o.order_no}</td>
+                <td>${o.elder?.name || '-'}<br>${o.elder?.phone || ''}</td>
+                <td>${o.service?.name || '护理服务'}</td>
+                <td>${o.appointment_date} ${o.appointment_time}</td>
+                <td>${renderStatusSelect(o)}</td>
+                <td>${renderNurseSelect(o)}</td>
+                <td>
+                    <button class="act-btn act-save" onclick="saveOrder(${o.id})">保存</button>
+                    <button class="act-btn act-del" onclick="deleteOrder(${o.id})">删除</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    window.saveOrder = saveOrder;
+    window.deleteOrder = deleteOrder;
+
+    loadOverview();
+    loadCaregivers().then(loadOrdersForAdmin);
+</script>
+</html>
+
